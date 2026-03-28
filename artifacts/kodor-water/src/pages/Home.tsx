@@ -12,17 +12,15 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <Navbar />
-      
       <main className="flex-grow">
         <Hero />
         <Features />
         <About />
-        <Catalog />
+        <Catalog limit={4} showViewAll={true} />
         <Calculator />
         <Trust />
         <Contact />
       </main>
-
       <Footer />
     </div>
   );

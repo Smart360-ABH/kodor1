@@ -1,100 +1,86 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Slider } from "@/components/ui/slider";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
-import { Droplet } from "lucide-react";
+import { useLang } from "@/context/LanguageContext";
+import { useOrderDialog } from "@/context/OrderContext";
+import { Button } from "@/components/ui/button";
+import { Droplets } from "lucide-react";
 
 export function Calculator() {
-  const [weight, setWeight] = useState<number>(70);
-  const [activity, setActivity] = useState<number>(1.2);
+  const { t } = useLang();
+  const { openOrder } = useOrderDialog();
+  const [weight, setWeight] = useState(70);
+  const [activity, setActivity] = useState(0);
 
-  const calculateNorm = () => {
-    return (weight * 0.033 * activity).toFixed(1);
-  };
+  const multipliers = [1.0, 1.2, 1.5];
+  const norm = +(weight * 0.033 * multipliers[activity]).toFixed(1);
+  const bottles = Math.ceil(norm / 0.5);
 
   return (
-    <section id="calculator" className="py-24 relative bg-[#1C2B3A] overflow-hidden text-white">
-      {/* background image for cinematic feel */}
-      {/* nature lake landscape with dark overlay */}
-      <img 
-        src="https://images.unsplash.com/photo-1476610182048-b716b8518aae?w=1920&q=80&fit=crop"
-        alt="Mountain lake"
-        className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-overlay"
-      />
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <motion.div 
-          initial={{ opacity: 0, y: 40 }}
+    <section id="calculator" className="py-20 bg-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <span className="text-secondary font-semibold tracking-wider uppercase text-xs mb-2 block">{t.calculator.badge}</span>
+          <h2 className="text-3xl sm:text-4xl font-display font-bold text-foreground mb-3">{t.calculator.title}</h2>
+          <p className="text-muted-foreground max-w-lg mx-auto text-sm">{t.calculator.subtitle}</p>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+          transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="glass-dark rounded-[2.5rem] p-8 md:p-12"
+          className="glass-card rounded-3xl p-6 sm:p-10"
         >
-          <div className="text-center mb-10">
-            <div className="w-12 h-12 bg-secondary/20 rounded-full flex items-center justify-center text-secondary mx-auto mb-4">
-              <Droplet size={24} fill="currentColor" />
-            </div>
-            <h2 className="text-3xl md:text-4xl font-display font-bold mb-3">
-              Узнайте свою норму воды
-            </h2>
-            <p className="text-white/60">
-              Ежедневное потребление чистой воды — залог здоровья и энергии.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-10">
-              {/* Weight Slider */}
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <Label className="text-lg font-medium text-white/90">Ваш вес (кг)</Label>
-                  <span className="text-2xl font-bold text-secondary">{weight} кг</span>
-                </div>
-                <Slider 
-                  defaultValue={[70]} 
-                  min={40} 
-                  max={150} 
-                  step={1}
-                  onValueChange={(val) => setWeight(val[0])}
-                  className="py-4"
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div className="space-y-8">
+              <div>
+                <label className="text-sm font-semibold text-foreground mb-2 block">
+                  {t.calculator.weightLabel}: <span className="text-primary">{weight} кг</span>
+                </label>
+                <input
+                  type="range"
+                  min={30}
+                  max={150}
+                  value={weight}
+                  onChange={(e) => setWeight(Number(e.target.value))}
+                  className="w-full h-2 bg-muted rounded-full appearance-none cursor-pointer accent-primary"
                 />
+                <div className="flex justify-between text-xs text-muted-foreground mt-1.5">
+                  <span>30 кг</span>
+                  <span>150 кг</span>
+                </div>
               </div>
 
-              {/* Activity Level */}
-              <div className="space-y-4">
-                <Label className="text-lg font-medium text-white/90">Физическая активность</Label>
-                <RadioGroup 
-                  defaultValue="1.2" 
-                  onValueChange={(val) => setActivity(parseFloat(val))}
-                  className="grid grid-cols-1 gap-3"
-                >
-                  <div className="flex items-center space-x-3 bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 transition-colors cursor-pointer">
-                    <RadioGroupItem value="1.0" id="low" className="border-white text-secondary" />
-                    <Label htmlFor="low" className="cursor-pointer flex-1 font-medium text-white/90">Низкая (сидячая работа)</Label>
-                  </div>
-                  <div className="flex items-center space-x-3 bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 transition-colors cursor-pointer">
-                    <RadioGroupItem value="1.2" id="med" className="border-white text-secondary" />
-                    <Label htmlFor="med" className="cursor-pointer flex-1 font-medium text-white/90">Средняя (тренировки 2-3 раза)</Label>
-                  </div>
-                  <div className="flex items-center space-x-3 bg-white/5 p-4 rounded-xl border border-white/10 hover:bg-white/10 transition-colors cursor-pointer">
-                    <RadioGroupItem value="1.5" id="high" className="border-white text-secondary" />
-                    <Label htmlFor="high" className="cursor-pointer flex-1 font-medium text-white/90">Высокая (каждодневный спорт)</Label>
-                  </div>
-                </RadioGroup>
+              <div>
+                <label className="text-sm font-semibold text-foreground mb-3 block">{t.calculator.activityLabel}</label>
+                <div className="flex flex-wrap gap-2">
+                  {t.calculator.activities.map((act, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setActivity(i)}
+                      className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                        activity === i
+                          ? "bg-primary text-white shadow-md"
+                          : "bg-muted text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                      }`}
+                    >
+                      {act}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Result Display */}
-            <div className="bg-gradient-to-br from-primary to-secondary rounded-3xl p-8 text-center shadow-2xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white/20 rounded-full blur-2xl" />
-              <p className="text-white/80 font-medium text-lg mb-2">Ваша норма:</p>
-              <div className="text-6xl md:text-7xl font-display font-bold text-white mb-2 drop-shadow-lg">
-                {calculateNorm()}<span className="text-3xl ml-2 text-white/80">л</span>
-              </div>
-              <p className="text-white/90 font-medium mt-6 bg-black/20 py-2 px-4 rounded-full inline-block text-sm backdrop-blur-sm">
-                ≈ {Math.round(parseFloat(calculateNorm()) / 0.25)} стаканов в день
-              </p>
+            <div className="text-center bg-gradient-to-br from-primary/5 to-secondary/5 rounded-2xl p-7">
+              <Droplets size={34} className="text-primary mx-auto mb-3" strokeWidth={1.5} />
+              <p className="text-sm text-muted-foreground mb-2">{t.calculator.resultLabel}</p>
+              <div className="text-6xl font-display font-bold text-primary mb-1">{norm}</div>
+              <p className="text-muted-foreground text-sm mb-1">{t.calculator.resultUnit}</p>
+              <p className="text-xs text-muted-foreground mb-5">≈ {bottles} бут. × 0.5л</p>
+              <p className="text-xs text-secondary font-medium mb-5">{t.calculator.resultTip}</p>
+              <Button onClick={() => openOrder()} className="w-full rounded-xl bg-primary text-white hover:bg-secondary">
+                {t.calculator.orderBtn}
+              </Button>
             </div>
           </div>
         </motion.div>

@@ -91,6 +91,19 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/kodor-water` (`@workspace/kodor-water`)
+
+Premium mountain spring water brand website for КОДОР (Kodor) — from Abkhazia.
+
+- **Framework**: React + Vite + TypeScript
+- **Routing**: `wouter` with SPA navigation (5 pages)
+- **i18n**: Bilingual — Russian (`ru`) + Abkhazian (`ab`), full translations in `src/i18n/translations.ts`
+- **Design**: Glassmorphism, teal palette (`#0D4F5C`, `#1A8CA1`), Montserrat + Raleway fonts, bubble animations
+- **Pages**: `/` Home, `/about` О воде, `/products` Ассортимент, `/delivery` Доставка, `/contacts` Контакты, 404
+- **Key contexts**: `LanguageContext` (lang switcher), `OrderContext` (order dialog)
+- **Key components**: `Navbar` (transparent → glass scroll, mobile menu, lang switcher), `Hero` (parallax + bubbles), `Catalog`, `Calculator`, `Trust`, `Contact`, `OrderDialog`, `FloatingButton`, `Footer`
+- **Order hook**: `src/hooks/use-order.ts` — Zod schema (name, phone, product, address, message), simulated submit
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

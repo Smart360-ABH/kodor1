@@ -1,109 +1,110 @@
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useSubmitOrder, orderSchema, type OrderInput } from "@/hooks/use-order";
+import { useLang } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Phone, Mail, MapPin, MessageCircle, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export function Contact() {
+  const { t } = useLang();
   const { toast } = useToast();
-  const submitOrder = useSubmitOrder();
+  const [loading, setLoading] = useState(false);
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<OrderInput>({
-    resolver: zodResolver(orderSchema)
-  });
-
-  const onSubmit = (data: OrderInput) => {
-    submitOrder.mutate(data, {
-      onSuccess: () => {
-        toast({
-          title: "Успешно!",
-          description: "Ваша заявка отправлена. Мы скоро свяжемся с вами.",
-        });
-        reset();
-      }
-    });
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 800));
+    setLoading(false);
+    toast({ title: t.order.successTitle, description: t.order.successText });
+    (e.target as HTMLFormElement).reset();
   };
 
   return (
-    <section id="contact" className="py-24 bg-muted/30 relative">
+    <section id="contact" className="py-20 bg-muted/30 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-[2.5rem] shadow-xl overflow-hidden flex flex-col lg:flex-row border border-border/50">
-          
-          {/* Info Side */}
-          <div className="lg:w-2/5 bg-gradient-to-br from-primary to-[#0A1628] p-10 md:p-16 text-white flex flex-col justify-between relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1434725039720-aaad6dd32dfe?w=800&fit=crop')] opacity-10 mix-blend-overlay object-cover" />
-            
-            <div className="relative z-10">
-              <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
-                Сотрудничество и заказы
-              </h2>
-              <p className="text-white/80 leading-relaxed mb-8">
-                Оставьте заявку, если хотите стать дистрибьютором, заказать воду в офис или просто задать вопрос.
-              </p>
+        <div className="bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col lg:flex-row border border-border/40">
+          {/* Info */}
+          <div className="lg:w-2/5 bg-gradient-to-br from-primary to-[#0A1628] p-8 sm:p-12 text-white flex flex-col justify-between">
+            <div>
+              <span className="text-white/60 font-semibold tracking-wider uppercase text-xs mb-2 block">{t.contacts.badge}</span>
+              <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">{t.contacts.distributorTitle}</h2>
+              <p className="text-white/75 leading-relaxed mb-8 text-sm">{t.contacts.distributorText}</p>
             </div>
-
-            <div className="relative z-10 space-y-4">
-              <div className="p-4 glass-dark rounded-xl">
-                <p className="text-xs text-white/50 uppercase tracking-wider mb-1">Телефон</p>
-                <p className="font-medium text-lg">+7 (940) 999-00-00</p>
+            <div className="space-y-3">
+              <div className="p-4 glass-dark rounded-xl flex items-center gap-3">
+                <Phone size={16} className="text-secondary flex-shrink-0" />
+                <div>
+                  <p className="text-[10px] text-white/50 uppercase tracking-wider">{t.footer.contacts}</p>
+                  <p className="font-medium text-sm">{t.contacts.phone}</p>
+                </div>
               </div>
-              <div className="p-4 glass-dark rounded-xl">
-                <p className="text-xs text-white/50 uppercase tracking-wider mb-1">Email</p>
-                <p className="font-medium text-lg">info@kodor-water.com</p>
+              <div className="p-4 glass-dark rounded-xl flex items-center gap-3">
+                <Mail size={16} className="text-secondary flex-shrink-0" />
+                <div>
+                  <p className="text-[10px] text-white/50 uppercase tracking-wider">Email</p>
+                  <p className="font-medium text-sm">{t.contacts.email}</p>
+                </div>
+              </div>
+              <div className="p-4 glass-dark rounded-xl flex items-center gap-3">
+                <MapPin size={16} className="text-secondary flex-shrink-0" />
+                <div>
+                  <p className="text-[10px] text-white/50 uppercase tracking-wider">{t.contacts.badge}</p>
+                  <p className="font-medium text-xs leading-snug">{t.contacts.address}</p>
+                </div>
+              </div>
+              <div className="flex gap-3 pt-2">
+                <a
+                  href="https://wa.me/79409990000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-green-500 hover:bg-green-600 transition-colors text-sm font-semibold"
+                >
+                  <MessageCircle size={16} />
+                  {t.delivery.whatsapp}
+                </a>
+                <a
+                  href="https://t.me/kodorwater"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-600 transition-colors text-sm font-semibold"
+                >
+                  <Send size={16} />
+                  {t.delivery.telegram}
+                </a>
               </div>
             </div>
           </div>
 
-          {/* Form Side */}
-          <div className="lg:w-3/5 p-10 md:p-16">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Имя</Label>
-                  <Input 
-                    id="name" 
-                    placeholder="Ваше имя" 
-                    className="bg-muted/50 border-transparent focus:bg-white h-12 rounded-xl"
-                    {...register("name")}
-                  />
-                  {errors.name && <p className="text-destructive text-xs">{errors.name.message}</p>}
+          {/* Form */}
+          <div className="lg:w-3/5 p-8 sm:p-12">
+            <h3 className="text-xl font-display font-bold text-foreground mb-6">{t.contacts.formTitle}</h3>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-1.5">
+                  <Label className="text-sm">{t.contacts.namePlaceholder}</Label>
+                  <Input required placeholder={t.contacts.namePlaceholder} className="bg-muted/50 border-transparent focus:bg-white h-11 rounded-xl" />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Телефон</Label>
-                  <Input 
-                    id="phone" 
-                    placeholder="+7 (___) ___-__-__" 
-                    className="bg-muted/50 border-transparent focus:bg-white h-12 rounded-xl"
-                    {...register("phone")}
-                  />
-                  {errors.phone && <p className="text-destructive text-xs">{errors.phone.message}</p>}
+                <div className="space-y-1.5">
+                  <Label className="text-sm">Email</Label>
+                  <Input required type="email" placeholder={t.contacts.emailPlaceholder} className="bg-muted/50 border-transparent focus:bg-white h-11 rounded-xl" />
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="message">Сообщение (необязательно)</Label>
-                <Textarea 
-                  id="message" 
-                  placeholder="Детали заказа или вопрос..." 
-                  className="bg-muted/50 border-transparent focus:bg-white min-h-[120px] rounded-xl resize-none"
-                  {...register("message")}
-                />
+              <div className="space-y-1.5">
+                <Label className="text-sm">{t.contacts.messagePlaceholder}</Label>
+                <Textarea required placeholder={t.contacts.messagePlaceholder} className="bg-muted/50 border-transparent focus:bg-white min-h-[120px] rounded-xl resize-none" />
               </div>
-
-              <Button 
-                type="submit" 
-                disabled={submitOrder.isPending}
-                className="w-full h-14 rounded-xl text-lg font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full h-12 rounded-xl text-base font-semibold bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
               >
-                {submitOrder.isPending ? "Отправка..." : "Отправить заявку"}
+                {loading ? "..." : t.contacts.submitBtn}
               </Button>
             </form>
           </div>
-
         </div>
       </div>
     </section>
