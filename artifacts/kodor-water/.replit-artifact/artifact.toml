@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Кодор — Горная вода из Абхазии"
+version = "1.0.0"
+id = "artifacts/kodor-water"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24007
+
+[services.development]
+run = "pnpm --filter @workspace/kodor-water run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kodor-water", "run", "build" ]
+publicDir = "artifacts/kodor-water/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24007"
+BASE_PATH = "/"

@@ -1,0 +1,29 @@
+packages:
+  "framer-motion": "Required for cinematic scroll animations, text reveals, and premium feel transitions"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes without style conflicts"
+
+images:
+  - path: "artifacts/kodor-water/public/images/bottle-05.png"
+    description: "Premium 0.5L glass water bottle with minimalist elegant label, pure mountain water, studio lighting, deep teal background, photorealistic 3D render"
+    aspect_ratio: "3:4"
+  - path: "artifacts/kodor-water/public/images/bottle-15.png"
+    description: "Premium 1.5L clear plastic water bottle with elegant label, condensation drops, dark cinematic background, photorealistic 3D render"
+    aspect_ratio: "3:4"
+  - path: "artifacts/kodor-water/public/images/bottle-5.png"
+    description: "Premium 5L water jug with handle, pure clear water, clean studio lighting, minimalist, photorealistic 3D render"
+    aspect_ratio: "1:1"
+  - path: "artifacts/kodor-water/public/images/bottle-19.png"
+    description: "Premium 19L water cooler jug, crystal clear blue-tinted water, elegant studio lighting, photorealistic 3D render"
+    aspect_ratio: "3:4"
+  - path: "artifacts/kodor-water/public/images/kodor-abstract.png"
+    description: "Abstract 3D liquid waves and water splashes in deep teal and cyan colors, elegant premium background, glassmorphism style"
+    aspect_ratio: "16:9"
+  - path: "artifacts/kodor-water/public/images/quality-seal.png"
+    description: "Minimalist elegant gold and teal quality seal badge, premium vector style, transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - The application is a single-page marketing site for a water brand.
+  - All data mutations (like contact form and orders) are simulated using React Query since no backend is provided.
+  - Standard shadcn/ui components are assumed to be present in the workspace.
