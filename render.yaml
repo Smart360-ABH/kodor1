@@ -1,0 +1,19 @@
+# Blueprint для Render.com — Static Site
+# Документация: https://render.com/docs/static-sites
+#
+# После первого деплоя откройте сервис → Redirects/Rewrites и добавьте:
+#   Source: /*
+#   Destination: /index.html
+#   Action: Rewrite
+# (нужно для клиентского роутинга React / wouter)
+#
+# Либо используйте файл public/_redirects из сборки (поддерживается частью CDN).
+
+services:
+  - type: static
+    name: kodor-water
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @workspace/kodor-water build
+    staticPublishPath: artifacts/kodor-water/dist/public
+    envVars:
+      - key: BASE_PATH
+        value: /

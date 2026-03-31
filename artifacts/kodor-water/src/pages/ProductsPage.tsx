@@ -1,14 +1,15 @@
-import { motion } from "framer-motion";
-import { Navbar } from "@/components/layout/Navbar";
+import { useState } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { useLang } from "@/context/LanguageContext";
 import { useOrderDialog } from "@/context/OrderContext";
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
+import { ProductFlipCard } from "@/components/sections/ProductFlipCard";
 
 export default function ProductsPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { openOrder } = useOrderDialog();
+  const [flippedId, setFlippedId] = useState<string | null>(null);
 
   const perks = [
     "100% природный состав",
@@ -17,10 +18,29 @@ export default function ProductsPage() {
     "Экологичная упаковка",
   ];
 
-  return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <Navbar />
+  const hints =
+    lang === "ru"
+      ? {
+          front: "Нажмите на карточку — характеристики с обратной стороны",
+          tech: "Техническая информация",
+          back: "Назад",
+          volume: "Объём",
+          packaging: "Упаковка",
+          price: "Стоимость",
+          deliveryPrefix: "Доставка: ",
+        }
+      : {
+          front: "Акарточка аҿы иақәӡа — иҭагыла",
+          tech: "Атехникатә дыррақәа",
+          back: "Ахьҭра",
+          volume: "Ашәага",
+          packaging: "Аупаковка",
+          price: "Ахә",
+          deliveryPrefix: "Аиасра: ",
+        };
 
+  return (
+    <div className="flex flex-col min-h-screen">
       {/* Page Hero */}
       <section className="relative pt-32 pb-16 bg-gradient-to-br from-[#0D4F5C] via-[#113144] to-[#0A1628] text-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
@@ -33,42 +53,30 @@ export default function ProductsPage() {
       </section>
 
       <main className="flex-grow">
-        {/* Products Grid */}
         <section className="py-20 bg-muted/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {t.catalog.products.map((product, idx) => (
-                <motion.div
+                <ProductFlipCard
                   key={product.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  viewport={{ once: true }}
-                  className="bg-white rounded-2xl p-5 shadow-md shadow-black/5 hover:shadow-xl transition-all duration-300 group border border-border/50 flex flex-col"
-                >
-                  <div className="relative h-60 mb-5 rounded-xl bg-gradient-to-b from-muted/50 to-muted/10 overflow-hidden flex items-center justify-center p-3">
-                    <img
-                      src={`${import.meta.env.BASE_URL}${product.image}`}
-                      alt={product.name}
-                      className="max-h-full w-auto object-contain group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur px-2.5 py-0.5 rounded-full text-xs font-bold text-primary shadow">
-                      {product.volume}
-                    </div>
-                  </div>
-                  <div className="flex-1 flex flex-col">
-                    <h3 className="text-base font-bold font-display text-foreground">{product.name}</h3>
-                    <p className="text-xs font-medium text-secondary mb-1.5">{product.packaging}</p>
-                    <p className="text-muted-foreground text-xs flex-1 mb-4 leading-relaxed">{product.description}</p>
-                    <Button
-                      onClick={() => openOrder(`${product.name} (${product.volume})`)}
-                      className="w-full rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors text-sm"
-                    >
-                      <ShoppingBag size={15} className="mr-2" />
-                      {t.catalog.orderBtn}
-                    </Button>
-                  </div>
-                </motion.div>
+                  product={product}
+                  lang={lang}
+                  variant="page"
+                  animationIndex={idx}
+                  className=""
+                  isFlipped={flippedId === product.id}
+                  onFlip={() => setFlippedId(product.id)}
+                  onUnflip={() => setFlippedId(null)}
+                  onOrder={() => openOrder(`${product.name} (${product.volume})`)}
+                  orderBtnLabel={t.catalog.orderBtn}
+                  hintFront={hints.front}
+                  hintTech={hints.tech}
+                  hintBack={hints.back}
+                  hintVolume={hints.volume}
+                  hintPackaging={hints.packaging}
+                  hintPrice={hints.price}
+                  hintDeliveryPrefix={hints.deliveryPrefix}
+                />
               ))}
             </div>
           </div>
@@ -94,7 +102,7 @@ export default function ProductsPage() {
           <div className="max-w-2xl mx-auto px-4">
             <h2 className="text-2xl sm:text-3xl font-display font-bold mb-4">{t.contacts.distributorTitle}</h2>
             <p className="text-white/70 mb-8 text-sm">{t.contacts.distributorText}</p>
-            <Button onClick={() => openOrder()} size="lg" className="rounded-full bg-white text-primary hover:bg-blue-50 px-10">
+            <Button onClick={() => openOrder()} size="lg" className="rounded-full bg-white text-primary hover:bg-blue-50 px-10" data-clickable>
               {t.nav.order}
             </Button>
           </div>

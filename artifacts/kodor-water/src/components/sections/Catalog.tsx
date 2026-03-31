@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { useOrderDialog } from "@/context/OrderContext";
 import { useLang } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
-import { ShoppingBag, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import { ProductFlipCard } from "@/components/sections/ProductFlipCard";
 
 interface CatalogProps {
   limit?: number;
@@ -12,65 +14,103 @@ interface CatalogProps {
 
 export function Catalog({ limit, showViewAll = true }: CatalogProps) {
   const { openOrder } = useOrderDialog();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const [flippedId, setFlippedId] = useState<string | null>(null);
 
   const products = limit ? t.catalog.products.slice(0, limit) : t.catalog.products;
 
+  const getGridClasses = (volume: string) => {
+    if (volume.includes("19")) return "md:col-span-2 md:row-span-2 min-h-[500px] md:min-h-0";
+    if (volume.includes("5")) return "md:col-span-2 min-h-[420px] md:min-h-0";
+    return "min-h-[420px] md:min-h-0";
+  };
+
+  const hints =
+    lang === "ru"
+      ? {
+          front: "Нажмите на карточку — характеристики с обратной стороны",
+          tech: "Техническая информация",
+          back: "Назад",
+          volume: "Объём",
+          packaging: "Упаковка",
+          price: "Стоимость",
+          deliveryPrefix: "Доставка: ",
+        }
+      : {
+          front: "Акарточка аҿы иақәӡа — иҭагыла",
+          tech: "Атехникатә дыррақәа",
+          back: "Ахьҭра",
+          volume: "Ашәага",
+          packaging: "Аупаковка",
+          price: "Ахә",
+          deliveryPrefix: "Аиасра: ",
+        };
+
   return (
-    <section id="catalog" className="py-20 bg-muted/30">
+    <section id="catalog" className="py-24 bg-background overflow-hidden relative">
+      <div className="absolute top-0 right-0 w-[50%] h-[50%] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-0 w-[40%] h-[40%] bg-secondary/5 rounded-full blur-[100px] pointer-events-none" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-secondary font-semibold tracking-wider uppercase text-xs mb-2 block">{t.catalog.badge}</span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold text-foreground mb-4">{t.catalog.title}</h2>
-          <p className="text-muted-foreground">{t.catalog.subtitle}</p>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16">
+          <div className="max-w-2xl">
+            <motion.span
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              className="text-primary font-bold tracking-[0.2em] uppercase text-xs mb-3 block"
+            >
+              {t.catalog.badge}
+            </motion.span>
+            <motion.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              className="text-4xl md:text-6xl font-display font-bold text-foreground mb-4 leading-none"
+            >
+              {t.catalog.title}
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              className="text-foreground/60 text-lg"
+            >
+              {t.catalog.subtitle}
+            </motion.p>
+          </div>
+          {showViewAll && (
+            <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
+              <Button asChild variant="link" className="text-primary hover:text-secondary group p-0 text-lg font-bold">
+                <Link href="/products" className="flex items-center gap-2 transition-colors" data-clickable>
+                  {t.catalog.viewAll}
+                  <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+                </Link>
+              </Button>
+            </motion.div>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-6 auto-rows-fr">
           {products.map((product, idx) => (
-            <motion.div
+            <ProductFlipCard
               key={product.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
-              viewport={{ once: true, margin: "-50px" }}
-              className="bg-white rounded-2xl p-5 shadow-md shadow-black/5 hover:shadow-xl transition-all duration-300 group border border-border/50 flex flex-col"
-            >
-              <div className="relative h-52 mb-5 rounded-xl bg-gradient-to-b from-muted/50 to-muted/10 overflow-hidden flex items-center justify-center p-3">
-                <img
-                  src={`${import.meta.env.BASE_URL}${product.image}`}
-                  alt={product.name}
-                  className="max-h-full w-auto object-contain group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute top-2.5 right-2.5 bg-white/90 backdrop-blur px-2.5 py-0.5 rounded-full text-xs font-bold text-primary shadow">
-                  {product.volume}
-                </div>
-              </div>
-              <div className="flex-1 flex flex-col">
-                <h3 className="text-base font-bold font-display text-foreground">{product.name}</h3>
-                <p className="text-xs font-medium text-secondary mb-1.5">{product.packaging}</p>
-                <p className="text-muted-foreground text-xs flex-1 mb-4 leading-relaxed">{product.description}</p>
-                <Button
-                  onClick={() => openOrder(`${product.name} (${product.volume})`)}
-                  className="w-full rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors text-sm"
-                >
-                  <ShoppingBag size={15} className="mr-2" />
-                  {t.catalog.orderBtn}
-                </Button>
-              </div>
-            </motion.div>
+              product={product}
+              lang={lang}
+              variant="catalog"
+              className={getGridClasses(product.volume)}
+              animationIndex={idx}
+              isFlipped={flippedId === product.id}
+              onFlip={() => setFlippedId(product.id)}
+              onUnflip={() => setFlippedId(null)}
+              onOrder={() => openOrder(`${product.name} (${product.volume})`)}
+              orderBtnLabel={t.catalog.orderBtn}
+              hintFront={hints.front}
+              hintTech={hints.tech}
+              hintBack={hints.back}
+              hintVolume={hints.volume}
+              hintPackaging={hints.packaging}
+              hintPrice={hints.price}
+              hintDeliveryPrefix={hints.deliveryPrefix}
+            />
           ))}
         </div>
-
-        {showViewAll && (
-          <div className="text-center mt-10">
-            <Button asChild variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-white gap-2">
-              <Link href="/products">
-                {t.catalog.viewAll}
-                <ArrowRight size={16} />
-              </Link>
-            </Button>
-          </div>
-        )}
       </div>
     </section>
   );

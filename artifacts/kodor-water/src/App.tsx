@@ -6,6 +6,8 @@ import { OrderProvider } from "@/context/OrderContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { OrderDialog } from "@/components/OrderDialog";
 import { FloatingButton } from "@/components/FloatingButton";
+import { Navbar } from "@/components/layout/Navbar";
+import { CustomCursor } from "@/components/CustomCursor";
 
 import Home from "@/pages/Home";
 import AboutPage from "@/pages/AboutPage";
@@ -35,8 +37,14 @@ function App() {
       <TooltipProvider>
         <LanguageProvider>
           <OrderProvider>
+            <CustomCursor />
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
+              <div className="flex min-h-screen bg-background">
+                <Navbar />
+                <main className="flex-1 w-full pt-20 transition-all duration-500">
+                  <Router />
+                </main>
+              </div>
             </WouterRouter>
             <OrderDialog />
             <FloatingButton />

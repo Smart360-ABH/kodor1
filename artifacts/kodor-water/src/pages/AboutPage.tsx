@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { useLang } from "@/context/LanguageContext";
 import { CheckCircle2, Droplets, MountainSnow, Leaf, Award } from "lucide-react";
@@ -11,8 +10,7 @@ export default function AboutPage() {
   const { openOrder } = useOrderDialog();
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <Navbar />
+    <div className="flex flex-col min-h-screen">
 
       {/* Page Hero */}
       <section className="relative pt-32 pb-20 bg-gradient-to-br from-[#0D4F5C] via-[#113144] to-[#0A1628] text-white overflow-hidden">

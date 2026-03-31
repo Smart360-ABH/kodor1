@@ -44,86 +44,56 @@
 }
 
 :root {
-  /* KODOR Brand Palette */
-  /* Ice White background */
-  --background: 204 100% 98%;
-  /* Dark Graphite text */
-  --foreground: 210 35% 17%;
-  
-  /* Deep Teal */
-  --primary: 190 75% 21%;
+  /* KODOR Natural Palette - Light Mode (Pure & Fresh) */
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+
+  --primary: 199 89% 48%;
+  /* Azure Blue */
   --primary-foreground: 0 0% 100%;
-  
-  /* Glacier Blue */
-  --secondary: 189 72% 37%;
+
+  --secondary: 160 84% 39%;
+  /* Fresh Spring Green */
   --secondary-foreground: 0 0% 100%;
-  
-  /* Soft blue gray for cards */
+
+  --accent-cyan: 199 89% 48%;
+  --accent-green: 142 71% 45%;
+  --accent-blue: 221 83% 53%;
+
   --card: 0 0% 100%;
-  --card-foreground: 210 35% 17%;
-  
-  --popover: 0 0% 100%;
-  --popover-foreground: 210 35% 17%;
-  
-  --muted: 190 20% 94%;
-  --muted-foreground: 210 20% 45%;
-  
-  --accent: 189 72% 37%;
-  --accent-foreground: 0 0% 100%;
-  
-  --destructive: 0 84% 60%;
-  --destructive-foreground: 0 0% 100%;
-  
-  --border: 190 20% 88%;
-  --input: 190 20% 88%;
-  --ring: 190 75% 21%;
-  
-  --radius: 0.75rem;
+  --card-foreground: 222 47% 11%;
+
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 199 89% 48%;
+
+  --radius: 1.25rem;
 }
 
-.dark {
-  /* Deep Dark Navy */
-  --background: 215 45% 10%;
-  --foreground: 204 100% 97%;
-  
-  /* Glacier Blue popping on dark */
-  --primary: 189 72% 45%;
-  --primary-foreground: 215 45% 10%;
-  
-  --secondary: 190 75% 25%;
-  --secondary-foreground: 0 0% 100%;
-  
-  --card: 215 40% 14%;
-  --card-foreground: 204 100% 97%;
-  
-  --popover: 215 40% 14%;
-  --popover-foreground: 204 100% 97%;
-  
-  --muted: 215 30% 20%;
-  --muted-foreground: 210 20% 70%;
-  
-  --accent: 189 72% 45%;
-  --accent-foreground: 215 45% 10%;
-  
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 0 0% 100%;
-  
-  --border: 215 30% 25%;
-  --input: 215 30% 25%;
-  --ring: 189 72% 45%;
-}
+/* We remove .dark overrides to enforce light mode by default as requested */
 
 @layer base {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground font-sans antialiased overflow-x-hidden selection:bg-primary/20 selection:text-primary;
   }
-  h1, h2, h3, h4, h5, h6 {
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
     @apply tracking-tight;
   }
+
   html {
     scroll-behavior: smooth;
   }
@@ -131,16 +101,19 @@
 
 @layer utilities {
   .glass {
-    @apply bg-white/60 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.05)];
+    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(31,38,135,0.07)];
   }
-  .glass-dark {
-    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.2)];
+
+  .glass-light {
+    @apply bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_20px_50px_rgba(0,0,0,0.05)];
   }
+
   .glass-card {
-    @apply bg-white/70 dark:bg-black/40 backdrop-blur-lg border border-white/50 dark:border-white/10 shadow-xl;
+    @apply bg-white/90 backdrop-blur-lg border border-white/50 shadow-xl hover:shadow-2xl transition-all duration-500;
   }
+
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-primary to-secondary;
   }
 }
 
@@ -150,12 +123,15 @@
     transform: translateY(100vh) scale(0) rotate(0deg);
     opacity: 0;
   }
+
   20% {
     opacity: 0.6;
   }
+
   80% {
     opacity: 0.4;
   }
+
   100% {
     transform: translateY(-20vh) scale(1.5) rotate(360deg);
     opacity: 0;
@@ -166,7 +142,7 @@
   animation: float-up infinite ease-in;
   border-radius: 50%;
   background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.1));
-  box-shadow: inset 0 0 10px rgba(255,255,255,0.5);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.5);
   position: absolute;
   pointer-events: none;
 }

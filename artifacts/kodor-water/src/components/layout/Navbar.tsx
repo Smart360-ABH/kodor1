@@ -1,166 +1,166 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Droplets, Globe } from "lucide-react";
+import {
+  Home,
+  Info,
+  Droplets,
+  Truck,
+  Phone,
+  Globe,
+  Plus,
+  Menu,
+  X
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOrderDialog } from "@/context/OrderContext";
 import { useLang } from "@/context/LanguageContext";
 import { useLocation, Link } from "wouter";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { openOrder } = useOrderDialog();
   const { t, lang, setLang } = useLang();
   const [location] = useLocation();
-
-  const isHome = location === "/";
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY > 120 && currentY > lastScrollY.current) {
+        setIsHidden(true);
+      } else {
+        setIsHidden(false);
+      }
+      lastScrollY.current = currentY;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location]);
-
   const navLinks = [
-    { name: t.nav.home, href: "/" },
-    { name: t.nav.about, href: "/about" },
-    { name: t.nav.products, href: "/products" },
-    { name: t.nav.delivery, href: "/delivery" },
-    { name: t.nav.contacts, href: "/contacts" },
+    { name: t.nav.home, href: "/", icon: Home },
+    { name: t.nav.about, href: "/about", icon: Info },
+    { name: t.nav.products, href: "/products", icon: Droplets },
+    { name: t.nav.delivery, href: "/delivery", icon: Truck },
+    { name: t.nav.contacts, href: "/contacts", icon: Phone },
   ];
 
-  const transparent = isHome && !isScrolled && !isMobileMenuOpen;
-
   return (
-    <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        transparent ? "bg-transparent py-5" : "glass py-3 shadow-sm"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
-            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform duration-300">
-              <Droplets size={18} strokeWidth={2.5} />
+    <>
+      {/* Top Interactive Panel */}
+      <motion.header
+        initial={{ y: -80, opacity: 0 }}
+        animate={{ y: isHidden ? -110 : 0, opacity: 1 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="fixed top-0 left-0 right-0 h-20 z-50 border-b border-white/20 glass-light backdrop-blur-xl shadow-[0_8px_30px_rgba(14,165,233,0.08)]"
+      >
+        <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3 group shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary via-accent-cyan to-secondary flex items-center justify-center text-white shadow-[0_10px_25px_rgba(14,165,233,0.3)] group-hover:rotate-12 transition-transform duration-500">
+              <Droplets size={22} strokeWidth={2.5} />
             </div>
-            <span className={`font-display font-bold text-xl tracking-widest ${transparent ? "text-white" : "text-foreground"}`}>
-              КОДОР
-            </span>
+            <span className="font-display font-bold text-lg tracking-tight text-foreground">КОДОР</span>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden lg:flex items-center gap-6">
-            {navLinks.map((link) => {
-              const active = location === link.href;
-              return (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  className={`text-sm font-medium transition-colors relative group ${
-                    transparent
-                      ? active ? "text-white" : "text-white/80 hover:text-white"
-                      : active ? "text-primary" : "text-foreground/70 hover:text-primary"
-                  }`}
-                >
-                  {link.name}
-                  <span className={`absolute -bottom-1 left-0 h-0.5 bg-secondary transition-all duration-300 ${active ? "w-full" : "w-0 group-hover:w-full"}`} />
-                </Link>
-              );
-            })}
+          <nav className="hidden lg:flex items-center gap-2">
+            <TooltipProvider delayDuration={0}>
+              {navLinks.map((link) => {
+                const active = location === link.href;
+                const Icon = link.icon;
+                return (
+                  <Tooltip key={link.href}>
+                    <TooltipTrigger asChild>
+                      <Link
+                        href={link.href}
+                        className={`relative h-11 px-4 rounded-xl inline-flex items-center gap-2 transition-all duration-300 ${active
+                          ? "bg-primary text-white shadow-[0_10px_25px_rgba(14,165,233,0.35)]"
+                          : "text-foreground/60 hover:text-primary hover:bg-primary/5"
+                          }`}
+                      >
+                        <Icon size={17} strokeWidth={active ? 2.4 : 2} />
+                        <span className="text-sm font-semibold">{link.name}</span>
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" className="bg-primary border-none text-white font-medium">
+                      {link.name}
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })}
+            </TooltipProvider>
           </nav>
 
-          {/* Right Side: Lang + CTA */}
-          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
-            {/* Language Switcher */}
+          <div className="flex items-center gap-3">
             <button
               onClick={() => setLang(lang === "ru" ? "ab" : "ru")}
-              className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full border transition-all duration-200 ${
-                transparent
-                  ? "border-white/30 text-white/90 hover:bg-white/10"
-                  : "border-border text-foreground/70 hover:border-primary hover:text-primary"
-              }`}
-              title="Сменить язык / Абылкааит абызшәа"
+              className="w-10 h-10 rounded-xl border border-black/5 flex items-center justify-center text-[10px] font-bold text-foreground/50 hover:text-primary hover:border-primary/30 transition-all active:scale-95"
             >
-              <Globe size={14} />
               {lang === "ru" ? "АБ" : "РУ"}
             </button>
-
             <Button
               onClick={() => openOrder()}
-              className="bg-primary hover:bg-secondary text-primary-foreground rounded-full px-5 py-5 text-sm font-semibold shadow-lg shadow-primary/20 transition-all duration-300 hover:-translate-y-0.5"
+              className="hidden md:inline-flex h-11 rounded-xl bg-secondary hover:bg-accent-green text-white px-5 font-semibold"
             >
               {t.nav.order}
             </Button>
-          </div>
-
-          {/* Mobile: lang + burger */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              onClick={() => setLang(lang === "ru" ? "ab" : "ru")}
-              className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full border transition-colors ${
-                transparent
-                  ? "border-white/30 text-white/90"
-                  : "border-border text-foreground/70"
-              }`}
-            >
-              {lang === "ru" ? "АБ" : "РУ"}
-            </button>
-            <button
-              className="p-2"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Меню"
-            >
-              {isMobileMenuOpen ? (
-                <X className={transparent ? "text-white" : "text-foreground"} size={22} />
-              ) : (
-                <Menu className={transparent ? "text-white" : "text-foreground"} size={22} />
-              )}
+            <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="lg:hidden text-foreground">
+              {isMobileOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
-      </div>
+      </motion.header>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Overlay */}
       <AnimatePresence>
-        {isMobileMenuOpen && (
+        {isMobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden absolute top-full left-0 right-0 bg-background border-t border-border shadow-xl overflow-hidden"
+            initial={{ opacity: 0, x: "100%" }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: "100%" }}
+            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            className="lg:hidden fixed inset-0 z-[60] bg-background/95 backdrop-blur-xl flex flex-col p-8 pt-24"
           >
-            <div className="flex flex-col px-4 pt-4 pb-6 gap-1">
+            <div className="flex justify-between items-center mb-12">
+              <Droplets className="text-primary" size={32} />
+              <button onClick={() => setIsMobileOpen(false)} className="p-2 bg-muted rounded-full">
+                <X size={24} />
+              </button>
+            </div>
+
+            <nav className="flex flex-col gap-4">
               {navLinks.map((link) => {
+                const Icon = link.icon;
                 const active = location === link.href;
                 return (
                   <Link
-                    key={link.name}
+                    key={link.href}
                     href={link.href}
-                    className={`text-base font-medium py-3 px-3 rounded-xl transition-colors ${
-                      active
-                        ? "bg-primary/10 text-primary"
-                        : "text-foreground/80 hover:bg-muted"
-                    }`}
+                    onClick={() => setIsMobileOpen(false)}
+                    className={`flex items-center gap-4 p-4 rounded-2xl text-lg font-medium transition-all ${active ? "bg-primary text-white" : "text-foreground/70 hover:bg-primary/5"
+                      }`}
                   >
+                    <Icon size={24} />
                     {link.name}
                   </Link>
                 );
               })}
+            </nav>
+
+            <div className="mt-auto">
               <Button
                 onClick={() => {
                   openOrder();
-                  setIsMobileMenuOpen(false);
+                  setIsMobileOpen(false);
                 }}
-                className="mt-3 w-full rounded-xl bg-primary text-white py-6 text-base"
+                className="w-full py-8 rounded-2xl text-xl bg-accent-orange text-white"
               >
                 {t.nav.order}
               </Button>
@@ -168,6 +168,6 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }

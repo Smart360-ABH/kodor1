@@ -5,8 +5,7 @@ import { Droplets } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
-      <Navbar />
+    <div className="flex flex-col min-h-screen">
       <main className="flex-grow flex items-center justify-center py-32 px-4">
         <div className="text-center">
           <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
